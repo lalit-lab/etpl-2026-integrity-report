@@ -685,7 +685,16 @@ section{width:100vw;height:100vh;overflow:hidden;scroll-snap-align:start;scroll-
 <script>window.VL=(()=>{
 const CLIPS=[{"key": "c1", "label": "JJ Smuts, M29, ball 4.4"}, {"key": "c2", "label": "Michael Levitt, M14, ball 1.2"}, {"key": "c3", "label": "Finn Allen, M25, balls 1.1 to 1.3"}, {"key": "c4", "label": "M Waseem, M26, ball 0.2"}, {"key": "c5", "label": "Gareth Delany, M27, ball 14.5"}, {"key": "c6", "label": "Paul van Meekeren, M25, over 5"}, {"key": "c7", "label": "Curtis Campher, M15, over 5"}, {"key": "c8", "label": "Vikramjit Singh, M14, over 8"}];
 // Links baked into the page. Filled in later so the plain URL works without a share hash.
-const DEFAULTS={};
+const DEFAULTS={
+  c1:'https://1drv.ms/v/c/0a77a5c04b9eec9c/IQSNM9jKX6XaT5c4ZeYq6MZOAYIpjYa2r3J8KlBCXeKYx6k',
+  c2:'https://1drv.ms/v/c/0a77a5c04b9eec9c/IQTR8lmvjsgURoPuKo5FnDqGAQ7nRS1kW9tzXY3IRCMFDf0',
+  c3:'https://1drv.ms/v/c/0a77a5c04b9eec9c/IQSLsNQzHhXnRZQXSmRzrLVlAR4HvqpUhv5PT-LsHK3typo',
+  c4:'https://1drv.ms/v/c/0a77a5c04b9eec9c/IQQpiEls2XSHRL_MhgupIHyYAcQaH4pvU2BsWsWub6HNdPE',
+  c5:'https://1drv.ms/v/c/0a77a5c04b9eec9c/IQTlrB8HIJhoQ4nfB0XTPg1iAZuOatqGXL3QiEFGHyMSDRk',
+  c6:'https://1drv.ms/v/c/0a77a5c04b9eec9c/IQQ8UId3e7A3TKc5ZrXua91ZAU8-E1ucYaMCJCOewXx6NAo',
+  c7:'https://1drv.ms/v/c/0a77a5c04b9eec9c/IQQvgd6uRIlwTqSvOEiBEq9EAYGCI94EnOG5TPMPLSwnLMU',
+  c8:'https://1drv.ms/v/c/0a77a5c04b9eec9c/IQQYNxTc6qX6SKfPO4vgeSjNAQ4OVP-f47x8TDwLCbk2Czg'
+};
 const LS='etpl26-video-links';
 
 function parse(url){
@@ -694,11 +703,13 @@ function parse(url){
   if(m) return {t:'d',id:m[1]};
   m=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/))([\w-]{11})/)||url.match(/^y:([\w-]{11})$/);
   if(m) return {t:'y',id:m[1]};
+  m=url.match(/^(https:\/\/1drv\.ms\/[a-z]\/[^?#\s]+)/);
+  if(m) return {t:'o',id:m[1]};
   if(/^https?:\/\//.test(url)) return {t:'u',id:url};
   return false;
 }
-const pack=p=>p.t=='u'?p.id:p.t+':'+p.id;
-const embed=p=>p.t=='d'?'https://drive.google.com/file/d/'+p.id+'/preview':p.t=='y'?'https://www.youtube-nocookie.com/embed/'+p.id+'?autoplay=1&rel=0':p.id;
+const pack=p=>p.t=='u'||p.t=='o'?p.id:p.t+':'+p.id;
+const embed=p=>p.t=='d'?'https://drive.google.com/file/d/'+p.id+'/preview':p.t=='y'?'https://www.youtube-nocookie.com/embed/'+p.id+'?autoplay=1&rel=0':p.t=='o'?p.id+'?embed=1':p.id;
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 
@@ -741,7 +752,7 @@ function build(){
   fab.id='vl-fab';fab.className='vl-btn';fab.type='button';fab.textContent='Video links';fab.onclick=()=>open();
   panel=document.createElement('div');panel.id='vl-panel';
   panel.innerHTML='<div id="vl-box" role="dialog" aria-modal="true" aria-labelledby="vl-h"><h2 id="vl-h">Video links</h2>'+
-   '<p>Paste a Google Drive link for each clip (Drive: Share → General access → <b>Anyone with the link</b>). YouTube or direct .mp4 links also work. Save, then copy the share link and send it.</p>'+
+   '<p>Paste a link for each clip: OneDrive embed link (right-click file → Embed → Generate), or Google Drive with <b>Anyone with the link</b>. YouTube or direct .mp4 links also work. Save, then copy the share link and send it.</p>'+
    CLIPS.map(c=>'<div class="vl-row"><label for="vl-'+c.key+'">'+c.label+'</label><input id="vl-'+c.key+'" data-k="'+c.key+'" type="url" placeholder="https://drive.google.com/file/d/…/view" autocomplete="off"></div>').join('')+
    '<div class="vl-actions"><button class="vl-btn pri" type="button" data-a="save">Save</button><button class="vl-btn" type="button" data-a="copy">Copy share link</button><button class="vl-btn" type="button" data-a="close">Close</button><span id="vl-msg" aria-live="polite"></span></div></div>';
   panel.onclick=e=>{if(e.target===panel)close();const a=e.target.dataset&&e.target.dataset.a;if(a=='save')save();if(a=='copy')copy();if(a=='close')close()};
